@@ -1,0 +1,23 @@
+{
+  "name": "mongoosepractice",
+  "version": "1.0.0",
+  "description": "",
+  "main": "db.js",
+  "type":"module",
+  "scripts": {
+    "start":"node seedGames.js",
+    "dev":"node seedGames.js"
+
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mongodb": "^7.10.0",
+    "mongoose": "^9.13.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
