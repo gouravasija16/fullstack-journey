@@ -5,8 +5,11 @@
   "main": "db.js",
   "type": "module",
   "scripts": {
-    "start": "node seedGames.js",
-    "dev": "node seedGames.js"
+    "start": "node server.js",
+    "dev": "node server.js",
+    "seed":"node seed.js",
+    "test:validation" : "node testValidation.js",
+    "test:queries":"node testGameQueries"
   },
   "keywords": [],
   "author": "",
