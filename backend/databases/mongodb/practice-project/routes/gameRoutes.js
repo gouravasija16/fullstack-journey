@@ -1,7 +1,13 @@
 import { Router } from "express";
-import { listGames, getGame } from "../controller/gameController.js";
+import { listGames, getGame, createGame, updateGame, deleteGame } from "../controller/gameController.js";
+import { requireLogin, requireAdmin } from "../middleware/requireLogin.js";
+
 
 const router = Router();
-router.get("/", listGames);        // GET /api/games
-router.get("/:id", getGame);       // GET /api/games/:id
+router.get("/", listGames);                          // public
+router.get("/:id", getGame);                         // public
+router.post("/", requireLogin, requireAdmin, createGame);
+router.put("/:id", requireLogin, requireAdmin, updateGame);
+router.delete("/:id", requireLogin, requireAdmin, deleteGame);
+  // admin only
 export default router;
