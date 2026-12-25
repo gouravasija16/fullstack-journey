@@ -13,7 +13,8 @@
     "test:queries": "node testGameQueries.js",
     "test:errors": "node testErrors.js",
     "test:gameapi": "node testGameApi.js",
-    "test:auth":"node testAuth.js"
+    "test:auth":"node testAuth.js",
+    "test:reservations":"node testReservations.js"
   },
   "keywords": [],
   "author": "",

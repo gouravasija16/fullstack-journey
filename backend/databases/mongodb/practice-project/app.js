@@ -5,6 +5,7 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import authRoutes from "./routes/authRoutes.js";
+import reservationRoutes from "./routes/reservationRoutes.js";
 
 const app = express();
 
@@ -34,7 +35,7 @@ app.use("/api/auth",authRoutes)
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use("/api/games", gameRoutes);
 if (process.env.NODE_ENV !== "production") app.use("/api/debug", debugRoutes);   // never expose these online
-
+app.use("/api/reservations", reservationRoutes);
 app.use(notFound);          // 1. after all routes: anything unmatched is a 404
 app.use(errorHandler);      // 2. LAST: every error ends up here
 
