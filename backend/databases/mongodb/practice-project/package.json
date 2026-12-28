@@ -14,7 +14,8 @@
     "test:errors": "node testErrors.js",
     "test:gameapi": "node testGameApi.js",
     "test:auth":"node testAuth.js",
-    "test:reservations":"node testReservations.js"
+    "test:reservations":"node testReservations.js",
+    "test:race":"node testRace.js"
   },
   "keywords": [],
   "author": "",

@@ -39,21 +39,37 @@ export const createReservation = asyncHandler(async (req, res) => {
   if (end <= start) throw new ApiError(400, "endDate must be after startDate");
   if ((end - start) / DAY_MS > MAX_DAYS) throw new ApiError(400, `A reservation can last at most ${MAX_DAYS} days`);
 
-  const game = await Game.findById(gameId).lean();
-  if (!game) throw new ApiError(404, "Game not found");
+  // Everything below runs as ONE transaction, and may run more than once (retry after a conflict)
+  const { game, reservation } = await mongoose.connection.transaction(
+    async (session) => {
+      // 1. LOCK: write to the game document, so competing bookings for this game conflict
+      const game = await Game.findOneAndUpdate(
+        { _id: gameId },
+        { $inc: { bookingSeq: 1 } },
+        { new: true, session }
+      ).lean();
+      if (!game) throw new ApiError(404, "Game not found");
 
-  // Reservations of this game that overlap the requested dates
-  const overlap = { game: game._id, startDate: { $lt: end }, endDate: { $gt: start } };
+      // 2. CHECK: every read uses the same session
+      const overlap = { game: game._id, startDate: { $lt: end }, endDate: { $gt: start } };
 
-  if (await Reservation.exists({ ...overlap, user: req.user._id })) {
-    throw new ApiError(409, "You already have this game for those dates");
-  }
-  const taken = await Reservation.countDocuments(overlap);
-  if (taken >= (game.copies ?? 1)) throw new ApiError(409, "No copy available for those dates");
+      if (await Reservation.exists({ ...overlap, user: req.user._id }).session(session)) {
+        throw new ApiError(409, "You already have this game for those dates");
+      }
+      const taken = await Reservation.countDocuments(overlap).session(session);
+      if (taken >= (game.copies ?? 1)) throw new ApiError(409, "No copy available for those dates");
 
-  // The user always comes from the login, never from the request body
-  const reservation = await Reservation.create({ user: req.user._id, game: game._id, startDate: start, endDate: end });
+      // 3. WRITE: create() needs an array when you pass a session
+      const [created] = await Reservation.create(
+        [{ user: req.user._id, game: game._id, startDate: start, endDate: end }],
+        { session }
+      );
+      return { game, reservation: created };
+    },
+    { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } }
+  );
 
+  // The response goes AFTER the transaction, because the callback above can run more than once
   res.status(201).json({
     id: reservation._id,
     game: { id: game._id, title: game.title, cover: game.cover },

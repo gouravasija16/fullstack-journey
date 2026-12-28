@@ -16,7 +16,9 @@ const gameSchema = new mongoose.Schema({
   playTime:   { type: Number, required: true, min: 1 }, //build-in validators
   copies:     { type: Number, default: 1, min: 0 }, //build-in validators
   cover:      { type: String, default: "" }, //build-in validators
-  tags:       { type: [String], default: [] } //build-in validators
+  tags:       { type: [String], default: [] },
+  //build-in validators
+  bookingSeq:{type:Number,default:0,select:false} //a counter that exists only to make bookings conflict
 }, { timestamps: true });                          // adds createdAt and updatedAt
 
 const Game = mongoose.model("Game", gameSchema);
